@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D&D Generator Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        .dice-rolling {
+            animation: roll 0.5s ease-out;
+        }
+        @keyframes roll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1.2); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .result-pop {
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <div id="vanta-bg" class="fixed inset-0 -z-10"></div>
+    
+    <header class="bg-gray-800 bg-opacity-80 backdrop-blur-sm py-6 shadow-lg">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl font-bold text-center text-amber-400 mb-2">D&D Generator Tool</h1>
+            <p class="text-center text-gray-300">Create NPCs, Enemies, and Roll Dice for your adventures</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- NPC Generator -->
+            <div class="bg-gray-800 bg-opacity-80 rounded-xl p-6 shadow-lg" data-aos="fade-up">
+                <div class="flex items-center mb-4">
+                    <i data-feather="user" class="text-amber-400 mr-2"></i>
+                    <h2 class="text-2xl font-bold text-amber-400">NPC Generator</h2>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Race</label>
+                    <select id="npcRace" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="random">Random</option>
+                        <option value="human">Human</option>
+                        <option value="elf">Elf</option>
+                        <option value="dwarf">Dwarf</option>
+                        <option value="halfling">Halfling</option>
+                        <option value="gnome">Gnome</option>
+                        <option value="half-elf">Half-Elf</option>
+                        <option value="half-orc">Half-Orc</option>
+                        <option value="tiefling">Tiefling</option>
+                        <option value="dragonborn">Dragonborn</option>
+                        <option value="aasimar">Aasimar</option>
+                        <option value="orc">Orc</option>
+                        <option value="goliath">Goliath</option>
+                        <option value="tabaxi">Tabaxi</option>
+                        <option value="genasi">Genasi</option>
+                        <option value="firbolg">Firbolg</option>
+                        <option value="goblin">Goblin</option>
+                        <option value="kobold">Kobold</option>
+                        <option value="changeling">Changeling</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Gender</label>
+                    <select id="npcGender" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="random">Random</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="non-binary">Non-binary</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Occupation</label>
+                    <select id="npcOccupation" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="random">Random</option>
+                        <option value="merchant">Merchant</option>
+                        <option value="guard">Guard</option>
+                        <option value="noble">Noble</option>
+                        <option value="priest">Priest</option>
+                        <option value="blacksmith">Blacksmith</option>
+                        <option value="bard">Bard</option>
+                        <option value="hermit">Hermit</option>
+                        <option value="scholar">Scholar</option>
+                    </select>
+                </div>
+                <button id="generateNpc" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                    Generate NPC
+                </button>
+                <div id="npcResult" class="mt-4 p-4 bg-gray-700 rounded-lg hidden">
+                    <h3 class="text-xl font-semibold text-amber-300 mb-2">Generated NPC</h3>
+                    <div id="npcDetails" class="text-gray-200"></div>
+                </div>
+            </div>
+
+            <!-- Enemy Generator -->
+            <div class="bg-gray-800 bg-opacity-80 rounded-xl p-6 shadow-lg" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-center mb-4">
+                    <i data-feather="alert-triangle" class="text-red-400 mr-2"></i>
+                    <h2 class="text-2xl font-bold text-red-400">Enemy Generator</h2>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Difficulty</label>
+                    <select id="enemyDifficulty" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="easy">Easy</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="deadly">Deadly</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Type</label>
+                    <select id="enemyType" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="random">Random</option>
+                        <option value="humanoid">Humanoid</option>
+                        <option value="beast">Beast</option>
+                        <option value="undead">Undead</option>
+                        <option value="fiend">Fiend</option>
+                        <option value="dragon">Dragon</option>
+                        <option value="elemental">Elemental</option>
+                        <option value="aberration">Aberration</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Environment</label>
+                    <select id="enemyEnvironment" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="any">Any</option>
+                        <option value="forest">Forest</option>
+                        <option value="mountain">Mountain</option>
+                        <option value="dungeon">Dungeon</option>
+                        <option value="urban">Urban</option>
+                        <option value="coastal">Coastal</option>
+                        <option value="desert">Desert</option>
+                        <option value="swamp">Swamp</option>
+                    </select>
+                </div>
+                <button id="generateEnemy" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                    Generate Enemy
+                </button>
+                <div id="enemyResult" class="mt-4 p-4 bg-gray-700 rounded-lg hidden">
+                    <h3 class="text-xl font-semibold text-red-300 mb-2">Generated Enemy</h3>
+                    <div id="enemyDetails" class="text-gray-200"></div>
+                </div>
+            </div>
+
+            <!-- Event Generator -->
+            <div class="bg-gray-800 bg-opacity-80 rounded-xl p-6 shadow-lg" data-aos="fade-up" data-aos-delay="150">
+                <div class="flex items-center mb-4">
+                    <i data-feather="zap" class="text-purple-400 mr-2"></i>
+                    <h2 class="text-2xl font-bold text-purple-400">Event Generator</h2>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Event Type</label>
+                    <select id="eventType" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="random">Random</option>
+                        <option value="combat">Combat</option>
+                        <option value="social">Social</option>
+                        <option value="exploration">Exploration</option>
+                        <option value="mystery">Mystery</option>
+                        <option value="travel">Travel</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Intensity</label>
+                    <select id="eventIntensity" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="minor">Minor</option>
+                        <option value="moderate" selected>Moderate</option>
+                        <option value="major">Major</option>
+                        <option value="extreme">Extreme</option>
+                    </select>
+                </div>
+                <button id="generateEvent" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                    Generate Event
+                </button>
+                <div id="eventResult" class="mt-4 p-4 bg-gray-700 rounded-lg hidden">
+                    <h3 class="text-xl font-semibold text-purple-300 mb-2">Random Event</h3>
+                    <div id="eventDetails" class="text-gray-200"></div>
+                </div>
+            </div>
+
+            <!-- Dice Roller -->
+            <div class="bg-gray-800 bg-opacity-80 rounded-xl p-6 shadow-lg" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center mb-4">
+                    <i data-feather="box" class="text-blue-400 mr-2"></i>
+                    <h2 class="text-2xl font-bold text-blue-400">Dice Roller</h2>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Dice Type</label>
+                    <select id="diceType" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                        <option value="d4">d4</option>
+                        <option value="d6">d6</option>
+                        <option value="d8">d8</option>
+                        <option value="d10">d10</option>
+                        <option value="d12">d12</option>
+                        <option value="d20" selected>d20</option>
+                        <option value="d100">d100</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Number of Dice</label>
+                    <input type="number" id="diceCount" min="1" max="10" value="1" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 mb-2">Modifier</label>
+                    <input type="number" id="diceModifier" min="-20" max="20" value="0" class="w-full bg-gray-700 text-gray-100 rounded px-3 py-2">
+                </div>
+                <button id="rollDice" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition duration-200">
+                    Roll Dice
+                </button>
+                <div id="diceResult" class="mt-4 p-4 bg-gray-700 rounded-lg hidden">
+                    <h3 class="text-xl font-semibold text-blue-300 mb-2">Result</h3>
+                    <div id="diceDetails" class="text-gray-200"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 bg-opacity-80 py-4 mt-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <p>D&D Generator Tool - Made for Dungeon Masters</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+    <script>
+        // Initialize Vanta.js background
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x3b82f6,
+            backgroundColor: 0x111827,
+            size: 0.8
+        });
+
+        // Initialize AOS and Feather Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            AOS.init();
+            feather.replace();
+
+            // Event Data
+            const eventTypes = {
+                combat: [
+                    "Ambush by bandits", "Monster attack", "Trap triggers", "Rival adventurers", 
+                    "Guard patrol", "Wild animal attack", "Duel challenge", "Arena combat"
+                ],
+                social: [
+                    "Noble party", "Tavern brawl", "Street performance", "Public execution", 
+                    "Wedding celebration", "Funeral procession", "Market day", "Religious ceremony"
+                ],
+                exploration: [
+                    "Hidden passage found", "Ancient ruins discovered", "Natural disaster", 
+                    "Weather change", "Resource discovery", "Landmark spotted", "Terrain hazard", 
+                    "Lost traveler"
+                ],
+                mystery: [
+                    "Murder scene", "Missing person", "Strange lights", "Cursed item", 
+                    "Haunted location", "Secret message", "Mysterious illness", "Prophetic dream"
+                ],
+                travel: [
+                    "Roadblock", "Bridge out", "Ferry available", "Caravan passing", 
+                    "Inn ahead", "Dangerous shortcut", "Friendly traveler", "Merchant convoy"
+                ]
+            };
+
+            const eventIntensities = {
+                minor: ["A simple encounter with minimal consequences"],
+                moderate: ["A standard encounter with some challenge"],
+                major: ["A significant event that could change the course of things"],
+                extreme: ["A game-changing event with major consequences"]
+            };
+
+            const eventComplications = [
+                "Unexpected ally appears",
+                "Hidden danger revealed",
+                "Time pressure is introduced",
+                "Moral dilemma arises",
+                "Valuable item is at stake",
+                "Secret information is revealed",
+                "Weather turns for the worse",
+                "Local authorities get involved"
+            ];
+
+            const eventRewards = [
+                "Small treasure found",
+                "Valuable information gained",
+                "New ally made",
+                "Reputation increased",
+                "Skill or ability improved",
+                "Quest offered",
+                "Mystery solved",
+                "Danger avoided"
+            ];
+            
+            // Event Generator
+            document.getElementById('generateEvent').addEventListener('click', () => {
+                const typeSelect = document.getElementById('eventType').value;
+                const intensitySelect = document.getElementById('eventIntensity').value;
+                
+                // Determine event type
+                let type;
+                if (typeSelect === 'random') {
+                    const types = Object.keys(eventTypes);
+                    type = types[Math.floor(Math.random() * types.length)];
+                } else {
+                    type = typeSelect;
+                }
+                
+                // Get random event of selected type
+                const typeEvents = eventTypes[type];
+                const event = typeEvents[Math.floor(Math.random() * typeEvents.length)];
+                
+                // Get intensity description
+                const intensity = eventIntensities[intensitySelect][0];
+                
+                // Random complication and reward
+                const complication = eventComplications[Math.floor(Math.random() * eventComplications.length)];
+                const reward = eventRewards[Math.floor(Math.random() * eventRewards.length)];
+                
+                // Display result
+                const eventResult = document.getElementById('eventResult');
+                const eventDetails = document.getElementById('eventDetails');
+                
+                eventDetails.innerHTML = `
+                    <p class="mb-1"><span class="font-semibold">Type:</span> ${type.charAt(0).toUpperCase() + type.slice(1)}</p>
+                    <p class="mb-1"><span class="font-semibold">Intensity:</span> ${intensity.charAt(0).toUpperCase() + intensity.slice(1)}</p>
+                    <p class="mb-2 font-semibold text-purple-300">${event}</p>
+                    <p class="mb-1"><span class="font-semibold">Complication:</span> ${complication}</p>
+                    <p class="mb-1"><span class="font-semibold">Potential Reward:</span> ${reward}</p>
+                    <p class="mt-2 italic text-gray-400">Use this event to add depth to your adventure!</p>
+                `;
+                
+                eventResult.classList.remove('hidden');
+                eventResult.classList.add('result-pop');
+                setTimeout(() => eventResult.classList.remove('result-pop'), 300);
+            });
+
+            // NPC Data
+           const npcRaces = {
+             human: ["Human"],
+               elf: ["High Elf", "Wood Elf", "Dark Elf (Drow)"],
+                 dwarf: ["Mountain Dwarf", "Hill Dwarf"],
+                   halfling: ["Lightfoot Halfling", "Stout Halfling"],
+                     gnome: ["Forest Gnome", "Rock Gnome"],
+                     "half-elf": ["Half-Elf"],
+                       "half-orc": ["Half-Orc"],
+                         tiefling: ["Tiefling"],
+                           dragonborn: ["Black Dragonborn", "Blue Dragonborn", "Brass Dragonborn", "Bronze Dragonborn", "Copper Dragonborn", "Gold Dragonborn", "Green Dragonborn", "Red Dragonborn", "Silver Dragonborn", "White Dragonborn"
+
+                             ], 
+    
+                             aasimar: ["Protector Aasimar", "Scourge Aasimar", "Fallen Aasimar"],
+                               orc: ["Gray Orc", "Orc of Exandria"],
+                                 goliath: ["Goliath"],
+                                   tabaxi: ["Tabaxi"],
+                                     genasi: ["Air Genasi", "Earth Genasi", "Fire Genasi", "Water Genasi"],
+                                       firbolg: ["Firbolg"],
+                                         goblin: ["Goblin"],
+                                           kobold: ["Kobold"],
+                                             changeling: ["Changeling"]
+                                            };
+
+
+            const npcNames = {
+                male: ["Aldric", "Borin", "Cedric", "Dain", "Eldrin", "Fargrim", "Gareth", "Hrothgar", "Ivar", "Jorund", "Kael", "Lorik", "Morgrim", "Njal", "Orin", "Pavel", "Quinn", "Ragnar", "Sven", "Torvald", "Ulric", "Varg", "Wulfric", "Xander", "Yngvar", "Zarek"],
+                female: ["Aelith", "Bryn", "Cora", "Dagna", "Eira", "Freya", "Gwen", "Helga", "Idril", "Jora", "Kara", "Lilith", "Mira", "Nadia", "Olwen", "Petra", "Quinn", "Runa", "Sigrid", "Thora", "Ulla", "Vera", "Wynne", "Xara", "Ylva", "Zora"],
+                "non-binary": ["Ari", "Bex", "Cael", "Dax", "Eli", "Fin", "Gale", "Hav", "Iris", "Jax", "Kai", "Lux", "Mika", "Nyx", "Oren", "Pax", "Quill", "Remy", "Sage", "Tav", "Umi", "Vex", "Wren", "Xan", "Yael", "Zeph"]
+            };
+
+            const npcOccupations = [
+                "Merchant", "Guard", "Noble", "Priest", "Blacksmith", "Bard", "Hermit", "Scholar", 
+                "Innkeeper", "Farmer", "Hunter", "Miner", "Sailor", "Soldier", "Thief", "Assassin", 
+                "Alchemist", "Apothecary", "Baker", "Butcher", "Carpenter", "Cook", "Fisher", "Herbalist", 
+                "Jeweler", "Leatherworker", "Mason", "Painter", "Potter", "Tailor", "Weaver", "Adventurer"
+            ];
+
+            const npcTraits = [
+                "Absent-minded", "Ambitious", "Brave", "Calm", "Cheerful", "Clumsy", "Cowardly", "Cruel", 
+                "Curious", "Dishonest", "Energetic", "Friendly", "Generous", "Greedy", "Grumpy", "Honest", 
+                "Hot-headed", "Kind", "Lazy", "Loyal", "Mysterious", "Nervous", "Patient", "Proud", 
+                "Quiet", "Rude", "Selfish", "Serious", "Shy", "Silly", "Smart", "Stubborn", "Suspicious", 
+                "Talkative", "Wise", "Witty"
+            ];
+
+            const npcSecrets = [
+                "Is secretly a werewolf", "Is a wanted criminal", "Is a noble in disguise", 
+                "Knows the location of a hidden treasure", "Is a doppelganger", "Is a spy", 
+                "Has a cursed item", "Is being blackmailed", "Is actually dead (undead)", 
+                "Is a dragon in human form", "Is plotting a rebellion", "Is a cult member", 
+                "Has prophetic dreams", "Is being hunted by assassins", "Is a ghost possessing a body"
+            ];
+
+            // Enemy Data
+            const enemyTypes = {
+                humanoid: ["Bandit", "Cultist", "Gladiator", "Guard", "Knight", "Mercenary", "Noble", "Priest", "Scout", "Spy", "Thug", "Tribal Warrior"],
+                beast: ["Ape", "Bear", "Boar", "Crocodile", "Giant Rat", "Giant Spider", "Lion", "Panther", "Poisonous Snake", "Wolf"],
+                undead: ["Ghoul", "Skeleton", "Zombie", "Wight", "Specter", "Shadow", "Revenant", "Mummy"],
+                fiend: ["Imp", "Quasit", "Hell Hound", "Nightmare", "Succubus/Incubus", "Cambion"],
+                dragon: ["Wyrmling", "Young Dragon", "Adult Dragon", "Ancient Dragon"],
+                elemental: ["Air Elemental", "Earth Elemental", "Fire Elemental", "Water Elemental"],
+                aberration: ["Beholder", "Mind Flayer", "Nothic", "Rust Monster", "Slaad"]
+            };
+
+            const enemyNames = {
+                humanoid: ["Grak", "Vorn", "Zarrak", "Keth", "Morg", "Thokk", "Ragnar", "Hrothgar", "Ulric", "Grimnir"],
+                beast: ["Claws", "Fang", "Growler", "Ripper", "Snapper", "Stalker", "Terror", "Mauler", "Gore", "Venom"],
+                undead: ["The Rotting One", "Boneclaw", "Soulreaper", "Gravewalker", "Dread", "The Hollow", "Nightshade", "Wither"],
+                fiend: ["Bloodtide", "Doombringer", "Hellspawn", "Inferno", "Malice", "Plague", "Torment", "Vile"],
+                dragon: ["Frostfang", "Emberclaw", "Stormwing", "Deathscale", "Doomheart", "Shadowmaw", "Bloodtalon"],
+                elemental: ["The Living Storm", "Earthshaker", "Flameborn", "Tidecaller", "The Eternal Gale", "The Molten Core"],
+                aberration: ["Mindflayer", "The Watcher", "The Hungering One", "Voidspawn", "The Twisted", "The Unseen"]
+            };
+
+            const enemyStats = {
+                easy: { hp: "2d6+2", ac: 12, attack: "+3", damage: "1d6+1", xp: 50 },
+                medium: { hp: "4d8+4", ac: 14, attack: "+5", damage: "2d6+2", xp: 100 },
+                hard: { hp: "8d10+8", ac: 16, attack: "+7", damage: "3d6+3", xp: 200 },
+                deadly: { hp: "12d12+12", ac: 18, attack: "+9", damage: "4d6+4", xp: 450 }
+            };
+
+            const enemyAbilities = [
+                "Multiattack (can make 2 attacks per turn)",
+                "Pack Tactics (advantage when near allies)",
+                "Regeneration (regains 5 HP at start of turn)",
+                "Magic Resistance (advantage on saving throws)",
+                "Charge (extra damage when moving 20ft straight)",
+                "Poisonous (attacks deal extra poison damage)",
+                "Fear Aura (creatures within 10ft must save or be frightened)",
+                "Darkvision (can see in darkness up to 60ft)",
+                "Spellcasting (can cast 1-3 spells)",
+                "Legendary Resistance (can choose to succeed on a failed save 1/day)"
+            ];
+
+            // NPC Generator
+            document.getElementById('generateNpc').addEventListener('click', () => {
+                const raceSelect = document.getElementById('npcRace').value;
+                const genderSelect = document.getElementById('npcGender').value;
+                const occupationSelect = document.getElementById('npcOccupation').value;
+                
+                // Determine race
+                let race;
+                if (raceSelect === 'random') {
+                    const races = Object.keys(npcRaces);
+                    race = npcRaces[races[Math.floor(Math.random() * races.length)]][0];
+                } else {
+                    const subraces = npcRaces[raceSelect];
+                    race = subraces[Math.floor(Math.random() * subraces.length)];
+                }
+                
+                // Determine gender and name
+                let gender;
+                if (genderSelect === 'random') {
+                    const genders = Object.keys(npcNames);
+                    gender = genders[Math.floor(Math.random() * genders.length)];
+                } else {
+                    gender = genderSelect;
+                }
+                const name = npcNames[gender][Math.floor(Math.random() * npcNames[gender].length)];
+                
+                // Determine occupation
+                let occupation;
+                if (occupationSelect === 'random') {
+                    occupation = npcOccupations[Math.floor(Math.random() * npcOccupations.length)];
+                } else {
+                    occupation = occupationSelect;
+                }
+                
+                // Random traits and secret
+                const trait1 = npcTraits[Math.floor(Math.random() * npcTraits.length)];
+                let trait2;
+                do {
+                    trait2 = npcTraits[Math.floor(Math.random() * npcTraits.length)];
+                } while (trait2 === trait1);
+                
+                const secret = npcSecrets[Math.floor(Math.random() * npcSecrets.length)];
+                
+                // Display result
+                const npcResult = document.getElementById('npcResult');
+                const npcDetails = document.getElementById('npcDetails');
+                
+                npcDetails.innerHTML = `
+                    <p class="mb-1"><span class="font-semibold">Name:</span> ${name}</p>
+                    <p class="mb-1"><span class="font-semibold">Race:</span> ${race}</p>
+                    <p class="mb-1"><span class="font-semibold">Gender:</span> ${gender.charAt(0).toUpperCase() + gender.slice(1)}</p>
+                    <p class="mb-1"><span class="font-semibold">Occupation:</span> ${occupation}</p>
+                    <p class="mb-1"><span class="font-semibold">Personality:</span> ${trait1} and ${trait2}</p>
+                    <p class="mb-1"><span class="font-semibold">Secret:</span> ${secret}</p>
+                `;
+                
+                npcResult.classList.remove('hidden');
+                npcResult.classList.add('result-pop');
+                setTimeout(() => npcResult.classList.remove('result-pop'), 300);
+            });
+
+            // Enemy Generator
+            document.getElementById('generateEnemy').addEventListener('click', () => {
+                const difficulty = document.getElementById('enemyDifficulty').value;
+                const typeSelect = document.getElementById('enemyType').value;
+                const environmentSelect = document.getElementById('enemyEnvironment').value;
+                
+                // Determine type
+                let type;
+                if (typeSelect === 'random') {
+                    const types = Object.keys(enemyTypes);
+                    type = types[Math.floor(Math.random() * types.length)];
+                } else {
+                    type = typeSelect;
+                }
+                
+                // Get random enemy of selected type
+                const typeEnemies = enemyTypes[type];
+                const enemyTypeName = typeEnemies[Math.floor(Math.random() * typeEnemies.length)];
+                const enemyName = enemyNames[type][Math.floor(Math.random() * enemyNames[type].length)];
+                
+                // Get stats based on difficulty
+                const stats = enemyStats[difficulty];
+                
+                // Random abilities (1-3)
+                const abilityCount = Math.floor(Math.random() * 3) + 1;
+                const selectedAbilities = [];
+                const tempAbilities = [...enemyAbilities];
+                
+                for (let i = 0; i < abilityCount; i++) {
+                    const randomIndex = Math.floor(Math.random() * tempAbilities.length);
+                    selectedAbilities.push(tempAbilities.splice(randomIndex, 1)[0]);
+                }
+                
+                // Display result
+                const enemyResult = document.getElementById('enemyResult');
+                const enemyDetails = document.getElementById('enemyDetails');
+                
+                enemyDetails.innerHTML = `
+                    <p class="mb-1"><span class="font-semibold">Name:</span> ${enemyName} the ${enemyTypeName}</p>
+                    <p class="mb-1"><span class="font-semibold">Type:</span> ${type.charAt(0).toUpperCase() + type.slice(1)}</p>
+                    <p class="mb-1"><span class="font-semibold">Difficulty:</span> ${difficulty.charAt(0).toUpperCase() + difficulty.slice(1)}</p>
+                    <p class="mb-1"><span class="font-semibold">HP:</span> ${stats.hp} (average ${eval(stats.hp.replace('d', '*').replace('+', '+'))})</p>
+                    <p class="mb-1"><span class="font-semibold">AC:</span> ${stats.ac}</p>
+                    <p class="mb-1"><span class="font-semibold">Attack:</span> ${stats.attack}</p>
+                    <p class="mb-1"><span class="font-semibold">Damage:</span> ${stats.damage}</p>
+                    <p class="mb-1"><span class="font-semibold">XP:</span> ${stats.xp}</p>
+                    <p class="mb-1"><span class="font-semibold">Abilities:</span></p>
+                    <ul class="list-disc list-inside">
+                        ${selectedAbilities.map(ability => `<li>${ability}</li>`).join('')}
+                    </ul>
+                `;
+                
+                enemyResult.classList.remove('hidden');
+                enemyResult.classList.add('result-pop');
+                setTimeout(() => enemyResult.classList.remove('result-pop'), 300);
+            });
+
+            // Dice Roller
+            document.getElementById('rollDice').addEventListener('click', () => {
+                const diceType = document.getElementById('diceType').value;
+                const diceCount = parseInt(document.getElementById('diceCount').value);
+                const modifier = parseInt(document.getElementById('diceModifier').value);
+                
+                // Get dice value (d20 -> 20)
+                const diceValue = parseInt(diceType.substring(1));
+                
+                // Roll animation
+                const diceResult = document.getElementById('diceResult');
+                const diceDetails = document.getElementById('diceDetails');
+                
+                diceResult.classList.remove('hidden');
+                diceDetails.innerHTML = '<div class="text-center py-4"><i data-feather="loader" class="animate-spin text-2xl"></i></div>';
+                feather.replace();
+                
+                diceResult.classList.add('dice-rolling');
+                setTimeout(() => {
+                    diceResult.classList.remove('dice-rolling');
+                    
+                    // Roll the dice
+                    let rolls = [];
+                    let total = 0;
+                    
+                    for (let i = 0; i < diceCount; i++) {
+                        const roll = Math.floor(Math.random() * diceValue) + 1;
+                        rolls.push(roll);
+                        total += roll;
+                    }
+                    
+                    total += modifier;
+                    
+                    // Display results
+                    let resultText = '';
+                    
+                    if (diceCount > 1) {
+                        resultText += `<p class="mb-1">Rolls: ${rolls.join(', ')}</p>`;
+                        if (modifier !== 0) {
+                            const modSign = modifier > 0 ? '+' : '';
+                            resultText += `<p class="mb-1">Total: ${rolls.reduce((a, b) => a + b, 0)} ${modSign}${modifier} = <span class="font-bold">${total}</span></p>`;
+                        } else {
+                            resultText += `<p class="mb-1">Total: <span class="font-bold">${total}</span></p>`;
+                        }
+                    } else {
+                        if (modifier !== 0) {
+                            const modSign = modifier > 0 ? '+' : '';
+                            resultText += `<p class="mb-1">Result: ${rolls[0]} ${modSign}${modifier} = <span class="font-bold">${total}</span></p>`;
+                        } else {
+                            resultText += `<p class="mb-1">Result: <span class="font-bold">${total}</span></p>`;
+                        }
+                    }
+                    
+                    // Special messages for natural 1 or 20 on d20
+                    if (diceType === 'd20') {
+                        if (rolls.includes(1)) {
+                            resultText += `<p class="mt-2 text-red-400 font-semibold">Critical Failure!</p>`;
+                        }
+                        if (rolls.includes(20)) {
+                            resultText += `<p class="mt-2 text-green-400 font-semibold">Critical Success!</p>`;
+                        }
+                    }
+                    
+                    diceDetails.innerHTML = resultText;
+                    diceResult.classList.add('result-pop');
+                    setTimeout(() => diceResult.classList.remove('result-pop'), 300);
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
